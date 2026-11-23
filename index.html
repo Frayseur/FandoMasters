@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-e1JzqLdncJ7bk+8XhBHT+NpHU7zj7PNDVjyvmxaUF1o=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://lnhjgbqhfnwotzuxkxhh.supabase.co wss://lnhjgbqhfnwotzuxkxhh.supabase.co https://*.fandom.com https://*.wikia.org https://api.github.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://buy.stripe.com https://checkout.stripe.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5mRQS98B2Q/rzzue7kheqeBaw9avOHXg1w4NJXYK7Bg=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://lnhjgbqhfnwotzuxkxhh.supabase.co wss://lnhjgbqhfnwotzuxkxhh.supabase.co https://*.fandom.com https://*.wikia.org https://api.github.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#201B18">
 <link rel="icon" type="image/png" href="assets/f62e76609ade.png">
@@ -4198,7 +4198,7 @@ body.cbjeu .nav,body.cbjeu .topbar,body.cbjeu header{visibility:hidden}
 
 <script>
 /* Numéro de version : augmenté à chaque nouveau fichier livré. */
-const BUILD = "V2.4.11";
+const BUILD = "V2.4.12";
 /* =========================================================
    FandoMasters — TCG multi-univers sur l'API MediaWiki de Fandom
    ========================================================= */
@@ -15764,7 +15764,6 @@ function viewBoutique(){
     ${!enLigne ? `<p class="sub">La boutique demande une connexion au serveur.</p>` : ""}
     ${btq.onglet === "roue" ? roueHTML() || `<p class="sub">Chargement de la roue…</p>` : `
     ${vitrineHTML("shop", slides)}
-    ${rechargeHTML()}
     <div class="sectionhead vit-sect"><div><h3>À la une</h3></div><span class="sub">Aucune carte n'est vendue : elles se gagnent en ouvrant des paquets.</span></div>
     <div class="covers">${covers.map(coverHTML).join("")}</div>
     <details class="fold shopcomp" id="comparatif"><summary>Gratuit ou VIP : le détail</summary><div class="shopcomp-in">
@@ -15783,7 +15782,6 @@ function viewBoutique(){
   view.querySelectorAll("[data-ouvrir]").forEach(b => b.onclick = ()=>{ const d = view.querySelector("#" + b.dataset.ouvrir); if(d){ d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"}); } });
   if(btq.onglet !== "roue") vitrineBrancher("shop", slides.length, ()=>{ if(state.view === "shop" && btq.onglet !== "roue" && !btq.tourne) viewBoutique(); });
   const vb = view.querySelector("#vip-achat"); if(vb) vb.onclick = ()=>acheterVipAnnuel(vip);
-  view.querySelectorAll("[data-recharge]").forEach(b => b.onclick = ()=>rechargerCristaux(+b.dataset.recharge));
   view.querySelectorAll("[data-legal]").forEach(a => a.onclick = e => { e.preventDefault(); ouvrirLegal(a.dataset.legal); });
   const rg = view.querySelector("#roue-go"); if(rg) rg.onclick = roueTourner;
   if(!btq.roue && enLigne) regRpc("roue_etat").then(r => { btq.roue = r; if(state.view === "shop" && !btq.tourne) viewBoutique(); roueLivrerCartes(); }).catch(()=>{});
@@ -15797,7 +15795,7 @@ function viewBoutique(){
    Aucune coordonnée personnelle publiée : le joueur écrit au support
    depuis le jeu (table « support », lue par les admins seulement).
    ===================================================================== */
-const LEGAL_MAJ = "18 octobre 2026";
+const LEGAL_MAJ = "23 novembre 2026";
 const LEGAL_ONGLETS = [["cgu", "Conditions d'utilisation"], ["regles", "Règles de la communauté"], ["confidentialite", "Confidentialité"], ["contact", "Contact & rétractation"]];
 const SUPPORT_SUJETS = [["achat", "Un achat (Cristaux non reçus, problème de paiement)"], ["retractation", "Rétractation ou remboursement"], ["donnees", "Mes données personnelles (accès, suppression…)"], ["droits", "Signaler un contenu (droits d'auteur, image, texte)"], ["autre", "Autre question"]];
 const legal = {onglet:"cgu", demandes:null, toutes:null, envoi:false, msg:""};
@@ -15821,10 +15819,10 @@ function legalTexte(o){
     Un ayant droit peut demander le retrait d'un contenu avec le bouton « Signaler l'image » de chaque carte ou via le ${LIEN_CONTACT} ; il est retiré du jeu au plus tard sous 7 jours. Pour un retrait à la source, il peut aussi s'adresser à Fandom.</p>
     <p>Les éléments propres au Service (nom, interface, graphismes, mécaniques de jeu) appartiennent à l'éditeur. Vous restez responsable de ce que vous publiez (pseudonyme, propositions de noms ou de textes, messages) et nous accordez le droit de l'afficher dans le Service ; les textes proposés pour les cartes sont publiés sous la même licence CC BY-SA.</p>
     <h3>5. Achats et monnaie virtuelle</h3>
-    <p>Le Service propose l'achat de <b>Cristaux</b>, une monnaie virtuelle utilisable uniquement dans FandoMasters, pour obtenir à prix fixe et affiché à l'avance le <b>VIP</b> (12 mois, sans renouvellement automatique) et des fournitures de campagne.
+    <p>Les <b>Cristaux</b> sont une monnaie virtuelle utilisable uniquement dans FandoMasters, pour obtenir à prix fixe et affiché à l'avance le <b>VIP</b> (12 mois, sans renouvellement automatique) et des fournitures de campagne.
     <b>Rien n'est obtenu au hasard contre des Cristaux ou de l'argent</b> : aucune carte, aucun booster et aucun tirage n'est vendu ; les cartes se gagnent uniquement en jouant.</p>
     <p>Les Cristaux et tous les objets du jeu n'ont aucune valeur monétaire : ils ne sont ni échangeables contre de l'argent, ni revendables, ni transférables à un autre joueur.</p>
-    <p>Les prix sont indiqués en euros, toutes taxes comprises. Les paiements sont traités par Stripe ; nous n'avons jamais accès à vos données bancaires. Les Cristaux sont crédités immédiatement après le paiement et l'achat apparaît dans « Vos derniers achats » ; un reçu est envoyé par e-mail.</p>
+    <p><b>Depuis le 23 novembre 2026, les Cristaux ne sont plus vendus contre de l'argent réel</b> : le jeu n'accepte plus aucun paiement. Les Cristaux achetés auparavant restent sur votre compte et se dépensent normalement dans la Boutique. Les achats passés avaient été payés en euros TTC, par l'intermédiaire de Stripe, sans que nous ayons jamais accès à vos données bancaires.</p>
     <p><b>Rétractation</b> : les Cristaux sont un contenu numérique fourni immédiatement. Avant de payer, vous demandez cette fourniture immédiate et reconnaissez perdre votre droit de rétractation de 14 jours (article L221-28, 13° du Code de la consommation). Sauf disposition légale impérative contraire, les achats sont donc fermes une fois crédités. Restent toujours possibles, via le ${LIEN_CONTACT} : le remboursement d'un achat non crédité, d'un achat fait par un mineur sans l'accord de son représentant légal (Cristaux non dépensés), et la garantie légale de conformité des contenus numériques.</p>
     <h3>6. Suspension et bannissement</h3>
     <p>Nous pouvons avertir, restreindre, suspendre ou supprimer un compte, retirer un contenu, ou annuler des progrès, objets ou récompenses obtenus en violation des règles, notamment en cas de triche, d'automatisation, d'exploitation de failles, de multi-comptes, de fraude ou de comportement nuisible envers d'autres joueurs. En cas de bannissement définitif, l'accès au compte et à ses objets peut être perdu, dans les limites prévues par la loi.</p>
@@ -15866,13 +15864,13 @@ function legalTexte(o){
     <h3>2. Données traitées</h3>
     <p><b>Compte</b> : adresse e-mail, identifiant et données de connexion (mot de passe stocké chiffré, jamais lisible), via notre prestataire d'authentification Supabase.<br>
     <b>Jeu</b> : pseudonyme, progression, collection, decks, statistiques, guilde, amis, propositions et votes, historique des achats.<br>
-    <b>Paiements</b> : traités par Stripe. Nous recevons les informations nécessaires pour créditer l'achat (identifiants de paiement, montant, e-mail, nom et pays de l'acheteur), jamais le numéro de carte.<br>
+    <b>Paiements</b> (achats passés uniquement, aucun paiement depuis le 23 novembre 2026) : traités par Stripe. Nous avons reçu les informations nécessaires pour créditer l'achat (identifiants de paiement, montant, e-mail, nom et pays de l'acheteur), jamais le numéro de carte.<br>
     <b>Support</b> : les messages que vous nous envoyez depuis le jeu.<br>
     <b>Technique</b> : journaux de sécurité et de synchronisation, adresse IP lors des requêtes.</p>
     <h3>3. Finalités et bases légales</h3>
     <p>Fournir le Service et gérer votre compte (exécution du contrat) ; traiter les achats et tenir la comptabilité (obligation légale) ; sécuriser le Service et lutter contre la triche (intérêt légitime) ; répondre à vos demandes.</p>
     <h3>4. Prestataires</h3>
-    <p>Supabase (base de données et authentification, serveurs en Irlande, UE) · Stripe (paiements) · GitHub (hébergement du site). Les images des cartes sont chargées depuis les serveurs de Fandom, qui reçoivent alors votre adresse IP. Certains prestataires peuvent traiter des données hors de l'UE, notamment aux États-Unis, avec les garanties prévues par le RGPD (clauses contractuelles types, Data Privacy Framework). Aucune donnée n'est vendue ni utilisée pour de la publicité.</p>
+    <p>Supabase (base de données et authentification, serveurs en Irlande, UE) · Stripe (paiements passés, jusqu'au 23 novembre 2026) · GitHub (hébergement du site). Les images des cartes sont chargées depuis les serveurs de Fandom, qui reçoivent alors votre adresse IP. Certains prestataires peuvent traiter des données hors de l'UE, notamment aux États-Unis, avec les garanties prévues par le RGPD (clauses contractuelles types, Data Privacy Framework). Aucune donnée n'est vendue ni utilisée pour de la publicité.</p>
     <h3>5. Cookies et stockage local</h3>
     <p>Aucun cookie publicitaire ni outil de mesure d'audience. Le jeu enregistre dans votre navigateur uniquement ce qui est nécessaire à son fonctionnement (session, sauvegarde hors ligne, réglages).</p>
     <h3>6. Conservation</h3>
@@ -16170,7 +16168,7 @@ function admServeurHTML(){
         <button class="btn small ghost" id="adm-csv">Rapport des cartes (CSV)</button>
         <button class="btn small ghost" id="adm-dev">${state.dev ? "Masquer" : "Afficher"} la console de débogage (accueil)</button>
       </div>
-      <p class="sub" style="margin:.6rem 0 0">Version ${esc(BUILD)} · paiements ${PAIEMENT_OUVERT ? "ouverts à tous" : "visibles des admins seulement"}.</p>
+      <p class="sub" style="margin:.6rem 0 0">Version ${esc(BUILD)} · achats en euros fermés (Stripe retiré le 23/11/2026).</p>
     </div>
     <details class="fold info" style="margin-top:1rem"><summary>Diagnostic de la connexion</summary><div class="in"><pre class="sql" style="white-space:pre-wrap;margin:0">${esc(diagnosticNuage())}</pre></div></details>`;
 }
@@ -16291,76 +16289,12 @@ function viewAdmin(){
 }
 function ouvrirAdmin(){ adm.onglet = "apercu"; adm.tab = null; adm.tentatives.apercu = (adm.tentatives.apercu || 0) + 1; go("admin"); }
 
-/* ---- Recharge de Cristaux par paiement (Stripe) ----
-   Le joueur paie sur la page sécurisée de Stripe ; Stripe prévient le serveur
-   (fonction « stripe-webhook »), qui crédite les Cristaux. Le jeu ne voit jamais
-   la carte bancaire et ne peut pas créditer lui-même. */
-const PAIEMENT_OUVERT = true; 
-/* Boutique rouverte le 19/10/2026 (en pause depuis le 18/10). Pour la remettre en pause : true ici,
-   articles désactivés côté serveur et liens de paiement Stripe désactivés. */
+/* ---- Achats en euros : fermés le 23/11/2026 (Stripe retiré) ----
+   Les Cristaux ne se vendent plus contre de l'argent réel. Les Cristaux déjà
+   achetés restent sur les comptes et se dépensent normalement dans la Boutique.
+   L'historique des paiements passés reste lisible dans le tableau de bord admin. */
+/* Pour mettre la Boutique en pause : true ici et articles désactivés côté serveur. */
 const BOUTIQUE_PAUSE = false;
-const PACKS_CRISTAUX = [
-  {n:500,  prix:"4,99 €",  url:"https://buy.stripe.com/dRmfZa7GBagIbFU2z4eZ200"},
-  {n:1100, prix:"9,99 €",  url:"https://buy.stripe.com/3cI4gs7GBagI6lA5LgeZ201", bonus:"+10 %"},
-  {n:2400, prix:"19,99 €", url:"https://buy.stripe.com/8x23co6CxgF6eS6a1weZ202", bonus:"+20 %", top:true}
-];
-function rechargeVisible(){ return !BOUTIQUE_PAUSE && (PAIEMENT_OUVERT || estAdmin()) && nuageConnecte() && PACKS_CRISTAUX.some(p => p.url); }
-function rechargeHTML(){
-  if(!rechargeVisible()) return "";
-  return `<div class="sectionhead vit-sect"><div><h3>Recharger des Cristaux</h3></div><span class="sub">${PAIEMENT_OUVERT ? "Paiement sécurisé par Stripe." : "Visible des administrateurs seulement · phase de test"}</span></div>
-    <div class="recharge">${PACKS_CRISTAUX.filter(p => p.url).map(p => `<button type="button" class="recharge-pack ${p.top ? "top" : ""}" data-recharge="${p.n}">
-      ${p.bonus ? `<span class="rp-bonus">${p.bonus}</span>` : ""}<span class="rp-ic">${CRISTAL}</span>
-      <b>${p.n.toLocaleString("fr-FR")}</b><small>Cristaux</small><span class="rp-prix">${p.prix}</span></button>`).join("")}</div>
-    <p class="sub rp-legal">Prix TTC · aucune carte ni aucun tirage au hasard n'est vendu · <a href="#" data-legal="cgu">Conditions</a> · <a href="#" data-legal="contact">Rétractation & support</a></p>`;
-}
-function rechargerCristaux(n){
-  const p = PACKS_CRISTAUX.find(x => x.n === n), id = moiId();
-  if(!p || !p.url || !id) return;
-  const m = document.createElement("div");
-  m.className = "modal fmconfirm"; m.style.zIndex = "100000"; m.style.placeItems = "center";
-  m.innerHTML = `<div class="inner" style="max-width:420px">
-    <h3 style="font-size:1.15rem;margin-bottom:.4rem">${n.toLocaleString("fr-FR")} Cristaux · ${esc(p.prix)}</h3>
-    <p class="sub" style="margin:0 0 .8rem">Vous allez payer sur la page sécurisée de Stripe. Les Cristaux arrivent sur votre compte dès le paiement validé, sur tous vos appareils.</p>
-    <label class="rp-accord"><input type="checkbox" id="rp-ok"> <span>J'ai lu et j'accepte les <a href="#" data-cgv>conditions d'utilisation et de vente</a>. Je demande la livraison immédiate des Cristaux et je reconnais perdre mon droit de rétractation de 14 jours.</span></label>
-    <div class="row" style="justify-content:flex-end;gap:.5rem;margin-top:1rem">
-      <button class="btn small ghost" id="non">Annuler</button>
-      <button class="btn small" id="oui" disabled>Payer ${esc(p.prix)}</button>
-    </div></div>`;
-  document.body.appendChild(m);
-  const ok = m.querySelector("#rp-ok"), oui = m.querySelector("#oui");
-  ok.onchange = ()=>{ oui.disabled = !ok.checked; };
-  m.querySelector("[data-cgv]").onclick = e => { e.preventDefault(); m.remove(); ouvrirLegal("cgu"); };
-  m.querySelector("#non").onclick = ()=>m.remove();
-  m.onclick = e => { if(e.target === m) m.remove(); };
-  oui.onclick = ()=>{
-    if(!ok.checked) return;
-    try{ localStorage.setItem("fm-local:paiement", JSON.stringify({n, avant:soldeCristaux(), t:Date.now()})); }catch(e){}
-    const mail = nuageCourriel();
-    location.href = p.url + "?client_reference_id=" + encodeURIComponent(id) + (mail ? "&prefilled_email=" + encodeURIComponent(mail) : "") + "&locale=fr";
-  };
-}
-/* Retour de Stripe (?paiement=ok) : on relit le solde jusqu'à l'arrivée des Cristaux. */
-async function retourPaiement(){
-  if(!/[?&]paiement=ok\b/.test(location.search)) return;
-  try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
-  let attendu = null; try{ attendu = JSON.parse(localStorage.getItem("fm-local:paiement") || "null"); }catch(e){}
-  for(let i = 0; i < 200 && !(fmPret && REG.pret); i++) await new Promise(r => setTimeout(r, 300));
-  toast("Paiement reçu", "Vos Cristaux arrivent…", "info");
-  const avant = attendu ? attendu.avant : soldeCristaux();
-  for(const d of [1500, 3000, 5000, 10000, 20000, 40000]){
-    await new Promise(r => setTimeout(r, d));
-    try{ await regRecharger(); }catch(e){}
-    if(soldeCristaux() > avant){
-      try{ localStorage.removeItem("fm-local:paiement"); }catch(e){}
-      toast("Cristaux reçus", "+" + (soldeCristaux() - avant).toLocaleString("fr-FR") + " · solde : " + soldeCristaux().toLocaleString("fr-FR"), "ach");
-      try{ sfx.coin(); }catch(e){}
-      if(state.view === "shop"){ btq.historique = []; viewBoutique(); }
-      return;
-    }
-  }
-  toast("Paiement en cours de traitement", "Les Cristaux apparaîtront d'ici quelques minutes. Rien n'est perdu : chaque paiement est enregistré.", "info");
-}
-setTimeout(retourPaiement, 0);
 
 function demanderConfirmation(titre, texte, bouton){
   return new Promise(res => {
@@ -20728,6 +20662,10 @@ function viewCollection(){
 
 /* ---- Nouveautés : ce qui a changé, version par version (la plus récente en haut) ---- */
 const NOUVEAUTES = [
+  {v:"V2.4.12", titre:"Plus de paiement en euros", points:[
+    "La recharge de Cristaux contre de l'argent réel est fermée : le jeu n'accepte plus aucun paiement.",
+    "Vos Cristaux, votre VIP et vos objets sont conservés. Les Cristaux restants se dépensent toujours dans la Boutique.",
+  ]},
   {v:"V2.4.9", titre:"100 boosters pour tous", points:[
     "L'ouverture de 100 boosters d'un coup n'est plus réservée aux VIP : tout le monde peut l'utiliser.",
   ]},
