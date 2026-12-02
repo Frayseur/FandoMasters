@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5mRQS98B2Q/rzzue7kheqeBaw9avOHXg1w4NJXYK7Bg=' https://challenges.cloudflare.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://lnhjgbqhfnwotzuxkxhh.supabase.co wss://lnhjgbqhfnwotzuxkxhh.supabase.co https://*.fandom.com https://*.wikia.org https://api.github.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-LbGMr2QHFI3n2TEO8Toa3osb/caGaAP7nXGJxlc/imU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://lnhjgbqhfnwotzuxkxhh.supabase.co wss://lnhjgbqhfnwotzuxkxhh.supabase.co https://*.fandom.com https://*.wikia.org https://api.github.com; frame-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self' https://buy.stripe.com https://checkout.stripe.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#201B18">
 <link rel="icon" type="image/png" href="assets/f62e76609ade.png">
@@ -4198,7 +4198,7 @@ body.cbjeu .nav,body.cbjeu .topbar,body.cbjeu header{visibility:hidden}
 
 <script>
 /* Numéro de version : augmenté à chaque nouveau fichier livré. */
-const BUILD = "V2.4.12";
+const BUILD = "V2.5.0";
 /* =========================================================
    FandoMasters — TCG multi-univers sur l'API MediaWiki de Fandom
    ========================================================= */
@@ -4589,7 +4589,11 @@ const state = {
    un joueur ne lit et n'écrit que ses propres lignes.
    ====================================================================== */
 
-const NUAGE = {
+/* MODE SOLO (décembre 2026) : plus de serveur. Le jeu tourne entièrement dans le navigateur :
+   ouvertures de boosters et combats contre l'IA. Tout ce qui demande d'autres joueurs est masqué.
+   Pour revenir au jeu en ligne : SOLO = false (le serveur Supabase doit alors être réactivé). */
+const SOLO = true;
+const NUAGE = SOLO ? {url:"", cle:""} : {
   url: "https://lnhjgbqhfnwotzuxkxhh.supabase.co",
   cle: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxuaGpnYnFoZm53b3R6dXhreGhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MjQ5NDgsImV4cCI6MjEwNzEwMDk0OH0.pVFMYcd6GqmROCFh_SyIYetVu14ng13HC6u2OT6T2vE"
 };
@@ -4711,7 +4715,7 @@ function nuageStockage(){
 let nuageRaisonMem = "";
 function nuageRaison(r){ nuageRaisonMem = r || ""; try{ if(r) localStorage.setItem("fm-local:nuage-raison", r); else localStorage.removeItem("fm-local:nuage-raison"); }catch(e){} }
 function nuageRaisonLue(){ if(nuageRaisonMem) return nuageRaisonMem; try{ return localStorage.getItem("fm-local:nuage-raison") || ""; }catch(e){ return ""; } }
-function nuageConnecte(){ const s = nuageSession(); return !!(s && s.user && s.user.id); }
+function nuageConnecte(){ if(SOLO) return false; const s = nuageSession(); return !!(s && s.user && s.user.id); }
 function nuageCourriel(){ const s = nuageSession(); return s && s.user ? s.user.email : ""; }
 
 function nuageGarde(d){
@@ -4870,6 +4874,7 @@ async function sonderReseau(){
   finally{ clearTimeout(t); }
 }
 function passerHorsLigne(){
+  if(SOLO) return;                       // en solo, rien ne dépend du réseau : on ne bloque jamais la partie
   if(reseau.coupe) return;
   reseau.coupe = true;
   fenetreHorsLigne(true);
@@ -4928,6 +4933,7 @@ async function nuageJeton(forcer){
 }
 
 async function nuageRest(chemin, opts={}){
+  if(SOLO) throw new Error("mode solo : pas de serveur");
   const envoyer = jeton => fetch(NUAGE.url + "/rest/v1/" + chemin, Object.assign({}, opts, {
     headers: Object.assign({
       "apikey": NUAGE.cle,
@@ -5717,7 +5723,13 @@ function rafraichirApresSynchro(){
 /* L'espace de sauvegarde porte l'identifiant du joueur connecté. Hors
    connexion, tout le monde partage l'espace « invite » de l'appareil —
    c'est le comportement d'origine. */
+/* en solo, on garde l'espace du dernier compte connecté sur cet appareil : sa partie est reprise telle quelle */
+function soloEspace(){
+  try{ const s = JSON.parse(localStorage.getItem(NUAGE_SESSION) || "null"); if(s && s.user && s.user.id) return s.user.id; }catch(e){}
+  return "invite";
+}
 function acct(){
+  if(SOLO) return soloEspace();
   const s = nuageSession();
   return (s && s.user && s.user.id) ? s.user.id : "invite";
 }
@@ -7102,6 +7114,15 @@ function render(){
   if(nuageConfigure() && !nuageConnecte()) return viewAccueil();
   if(state.mdpReset) return viewNouveauMdp();
   if(!state.profile.pseudo) return viewOnboard();
+  if(SOLO){
+    const SOLO_VUES = {pack:viewPack, album:viewAlbum, cat:viewCatalog, duel:viewDuelAncien, decks:viewDecks,
+      nouveautes:viewNouveautes, legal:viewLegal, theme:viewTheme, menu:viewMenu};
+    if(!SOLO_VUES[state.view]) state.view = "pack";
+    paintNav();
+    SOLO_VUES[state.view]();
+    poserSurtitre();
+    return;
+  }
   ({hub:viewHub, pack:viewPack, album:viewAlbum, cat:viewCatalog, duel:viewDuel,
      ach:viewAch, farm:viewFarm, profil:viewProfil, camp:viewCamp, decks:viewDecks, inv:viewInv,
      aventure:viewAventure, collection:viewCollection,
@@ -10983,9 +11004,9 @@ function viewOnboard(){
       <button class="btn" id="start">Commencer avec ${FREE_MAX} boosters gratuits</button>
       <span class="sub" id="onbmsg"></span>
     </div>
-    <p class="sub" style="margin:.9rem 0 0;font-size:.82rem">${esc(nuageCourriel())} · <button class="lien" id="autrecompte">changer de compte</button></p>
+    ${SOLO ? `<p class="sub" style="margin:.9rem 0 0;font-size:.82rem">Partie solo, enregistrée sur cet appareil.</p>` : `<p class="sub" style="margin:.9rem 0 0;font-size:.82rem">${esc(nuageCourriel())} · <button class="lien" id="autrecompte">changer de compte</button></p>`}
   </div></div>`;
-  view.querySelector("#autrecompte").onclick = async ()=>{ await nuageDeconnecter(); location.reload(); };
+  if(view.querySelector("#autrecompte")) view.querySelector("#autrecompte").onclick = async ()=>{ await nuageDeconnecter(); location.reload(); };
   view.querySelector("#start").onclick = async ()=>{
     const pseudo = view.querySelector("#pseudo").value.trim();
     if(!pseudo){ view.querySelector("#onbmsg").innerHTML = `<span style="color:var(--red)">Indiquez un pseudo.</span>`; return; }
@@ -13614,7 +13635,55 @@ function cartePourServeur(c){ const f = regFiche(c); f.id = c.id; return f; }
    achats : ce qui est en attente part d'abord, l'action est appliquée par le
    serveur, puis le jeu se recale sur l'état qu'il renvoie. */
 const ACTIONS_SANS_CLE = new Set(["booster_valider"]);
+/* Mode solo : les quelques actions encore jouables sont appliquées ici, dans le navigateur. */
+function soloRanger(f){
+  if(!f || !f.id) return;
+  const ex = state.collection.find(x => x.id === f.id);
+  if(ex){ ex.count = (ex.count || 1) + 1; return; }
+  const c = Object.assign({}, f); c.count = 1;
+  state.collection.push(c);
+}
+async function soloAction(nom, args){
+  const p = state.profile;
+  args = args || {};
+  if(nom === "booster_ouvrir"){
+    const n = Math.max(1, Math.min(100, +args.p_n || 1)), kind = args.p_kind || "normal";
+    if(kind === "mythic"){ if((p.mythic || 0) < n) throw new Error("boosters mythiques insuffisants"); p.mythic -= n; }
+    else if(kind === "demon"){ if((p.demon || 0) < n) throw new Error("boosters démoniaques insuffisants"); p.demon -= n; }
+    else {
+      syncFree();
+      const c = costFor(n);
+      if((p.coins || 0) < c.coins) throw new Error("Fandominus insuffisants");
+      if(c.free && p.free >= FREE_MAX) p.freeAt = Date.now();
+      p.free -= c.free; p.coins -= c.coins;
+    }
+    p.packs = (p.packs || 0) + n;
+    await sset("fm:profile", p);
+    return {ticket:"solo-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), slots:null, objets:[]};
+  }
+  if(nom === "booster_special"){
+    if(args.p_kind === "fox") p.foxOuv = (p.foxOuv || 0) + 1;
+    else if(args.p_kind === "shop"){ if(!(p.shopPacks > 0)) throw new Error("aucun booster en réserve"); p.shopPacks--; }
+    p.packs = (p.packs || 0) + 1;
+    await sset("fm:profile", p);
+    return {ticket:"solo-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), slots:null, objets:[]};
+  }
+  if(nom === "booster_valider"){
+    let n = 0;
+    for(const paquet of (Array.isArray(args.p_cartes) ? args.p_cartes : [])) for(const f of (paquet || [])){ soloRanger(f); n++; }
+    await sset("fm:col", state.collection);
+    return {ajoutees:n};
+  }
+  if(nom === "combat_solo_fin"){
+    const gain = args.p_victoire ? Math.max(0, Math.round(+args.p_gain || 0)) : 0;
+    p.coins = (p.coins || 0) + gain;
+    await sset("fm:profile", p);
+    return {gain};
+  }
+  throw new Error("indisponible en mode solo");
+}
 async function actionServeur(nom, args){
+  if(SOLO) return soloAction(nom, args);
   if(REG.majRequise){ majDisponible(); throw new Error("rechargez la page pour continuer"); }
   if(!nuageConnecte() || !REG.pret) throw new Error("connexion au serveur nécessaire");
   args = Object.assign({}, args || {});
@@ -13680,6 +13749,7 @@ async function carteDeCase(slot){
 }
 let boosterRepriseEnCours = false;
 async function boosterReprendre(){
+  if(SOLO) return;
   if(boosterRepriseEnCours || !nuageConnecte() || !REG.pret) return;
   let l = {}; try{ l = JSON.parse(localStorage.getItem(boosterCleAttente()) || "{}"); }catch(e){}
   const tickets = Object.keys(l);
@@ -14876,6 +14946,7 @@ function cbQuitter(){ document.querySelectorAll(".cbfinmodal").forEach(x => x.re
 
 /* ---- écran Combat ---- */
 function viewDuel(){
+  if(SOLO) return viewDuelAncien();
   CB.deckId = null;
   cbDemarrerVeille();
   if(!CB.demarre){
@@ -20662,6 +20733,11 @@ function viewCollection(){
 
 /* ---- Nouveautés : ce qui a changé, version par version (la plus récente en haut) ---- */
 const NOUVEAUTES = [
+  {v:"V2.5.0", titre:"FandoMasters passe en solo", points:[
+    "Le jeu tourne désormais entièrement dans votre navigateur, sans compte ni serveur : ouvrez des boosters et affrontez l'IA.",
+    "Votre partie est enregistrée sur cet appareil. Si vous jouiez déjà ici, vous la retrouvez telle que vous l'aviez laissée.",
+    "Le marché, les échanges, les amis, les guildes, la communauté, la boutique et les combats en ligne sont retirés.",
+  ]},
   {v:"V2.4.12", titre:"Plus de paiement en euros", points:[
     "La recharge de Cristaux contre de l'argent réel est fermée : le jeu n'accepte plus aucun paiement.",
     "Vos Cristaux, votre VIP et vos objets sont conservés. Les Cristaux restants se dépensent toujours dans la Boutique.",
@@ -20779,6 +20855,15 @@ function viewNouveautes(){
   try{ document.getElementById("more").classList.remove("nouv"); }catch(e){}
 }
 function viewMenu(){
+  if(SOLO){
+    const g = [{titre:"Jouer", items:[["duel","⚔","Combat contre l'IA"], ["decks","▤","Mes decks"]]},
+               {titre:"Le jeu", items:[["nouveautes","✧","Nouveautés"], ["legal","§","Conditions & confidentialité"]]}];
+    view.innerHTML = `<div class="pagehub menuplus"><h2 class="vuetitre">Plus</h2>
+      ${g.map(x=>`<section class="mgroupe"><div class="sectionhead"><div><h3>${x.titre}</h3></div></div><div class="mgrille">${x.items.map(([v,ic,t])=>`<button type="button" data-menu-go="${v}"><span class="ic" aria-hidden="true">${ic}</span><b>${t}</b></button>`).join("")}</div></section>`).join("")}
+    </div>`;
+    view.querySelectorAll("[data-menu-go]").forEach(b => b.onclick = ()=>{ sfx.tick(); go(b.dataset.menuGo); });
+    return;
+  }
   const groupes = [
     {titre:"Jouer", items:[
       ["aventure","⚔","Combats & campagnes"]
@@ -20805,6 +20890,20 @@ function viewMenu(){
 }
 
 SCRIM.onclick = ()=>setMenu(false);
+if(SOLO){
+  /* navigation solo : Paquets, Collection, Combat, Decks, Plus */
+  const ICO_COMBAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 14 2h3v3l-4.5 4.5"/></svg>';
+  const ICO_DECKS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>';
+  const bc = document.querySelector('#nav button[data-view="communaute"]');
+  if(bc){ bc.dataset.view = "duel"; bc.innerHTML = `<span class="ic">${ICO_COMBAT}</span><span class="lb">Combat</span>`; }
+  const bm = document.querySelector('#nav button[data-view="market"]');
+  if(bm){ bm.dataset.view = "decks"; bm.innerHTML = `<span class="ic">${ICO_DECKS}</span><span class="lb">Decks</span>`; }
+  const grille = document.querySelector("#menupanel .mpgrid");
+  if(grille) grille.innerHTML = `<button data-view="duel"><span class="ic">⚔</span><b>Combat contre l'IA</b></button>
+    <button data-view="decks"><span class="ic">▤</span><b>Mes decks</b></button>
+    <button data-view="nouveautes"><span class="ic">✧</span><b>Nouveautés</b></button>
+    <button data-view="legal"><span class="ic">§</span><b>Conditions</b></button>`;
+}
 document.querySelectorAll("#nav button[data-view], #menupanel button[data-view]").forEach(b=>{
   b.onclick = ()=>{ if(b.dataset.view === "communaute") commu.onglet = "accueil"; setMenu(false); sfx.tick(); go(b.dataset.view); };
 });
@@ -20815,8 +20914,8 @@ function paintNav(){
   document.getElementById("more").setAttribute("aria-current", String(SECONDARY.includes(state.view)));
 }
 
-document.getElementById("home").onclick = ()=>go("hub");
-document.getElementById("me").onclick = ()=>go("profil");
+document.getElementById("home").onclick = ()=>go(SOLO ? "pack" : "hub");
+document.getElementById("me").onclick = ()=>go(SOLO ? "album" : "profil");
 function paintMe(){
   const p = state.profile;
   const pic = document.getElementById("mepic"), nm = document.getElementById("mename");
@@ -20845,7 +20944,7 @@ function openSettings(){
     <h3 style="font-size:1.2rem;margin-bottom:.8rem">Réglages</h3>
     <div class="reglages">
       <button class="btn ghost" id="s-son">${state.profile.mute ? "♪̸ Son coupé" : "♪ Son activé"}</button>
-      <button class="btn ghost" id="s-compte">☁ Compte</button>
+      ${SOLO ? "" : `<button class="btn ghost" id="s-compte">☁ Compte</button>`}
       <button class="btn ghost" id="s-couleurs">◐ Couleurs</button>
     </div>
     <p class="sub" style="margin:.9rem 0 0">${state.pool.length? state.pool.length+" univers joignables sur "+UNIVERSES.length : "univers en cours de repérage…"}</p>
@@ -20868,7 +20967,7 @@ function openSettings(){
     if(!state.profile.mute) sfx.flip();
     await sset("fm:profile", state.profile);
   };
-  m.querySelector("#s-compte").onclick = ()=>{ m.remove(); go("compte"); };
+  if(m.querySelector("#s-compte")) m.querySelector("#s-compte").onclick = ()=>{ m.remove(); go("compte"); };
   m.querySelector("#s-couleurs").onclick = ()=>{ m.remove(); go("theme"); };
   m.querySelector("#s-holo").onclick = async ()=>{
     state.profile.holo = state.profile.holo === false;
